@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酸鹼中和滴定互動教學</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group select,
+        .form-group input[type="range"] {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+        
+        .slider-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .slider-container input[type="range"] {
+            flex: 1;
+            margin: 0;
+        }
+        
+        .slider-value {
+            min-width: 60px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .adjustment-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        .adjustment-buttons button {
+            flex: 1;
+            padding: 8px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .adjustment-buttons button:hover {
+            background: #764ba2;
+        }
+        
+        .info-box {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .info-box h3 {
+            color: #667eea;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+        
+        .info-box p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .ph-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .ph-value {
+            font-size: 2.5em;
+        }
+        
+        .ph-label {
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .indicators {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .indicator {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .indicator-name {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        
+        .indicator-color {
+            width: 100%;
+            height: 60px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            border: 2px solid #ddd;
+        }
+        
+        .indicator-status {
+            font-size: 0.75em;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .beaker-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 350px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            height: 300px;
+        }
+        
+        .chart-container canvas {
+            max-height: 100%;
+        }
+        
+        .equivalence-info {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .equivalence-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        
+        .equivalence-info p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .indicators {
+                grid-template-columns: 1fr;
+            }
+            
+            .slider-container {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 酸鹼中和滴定互動教學</h1>
+            <p>通過互動實驗探索酸鹼滴定原理</p>
+        </div>
+        
+        <div class="content">
+            <!-- 左欄：設定面板 -->
+            <div class="left-panel">
+                <!-- 滴定類型選擇 -->
+                <div class="panel">
+                    <h2>實驗設定</h2>
+                    
+                    <div class="form-group">
+                        <label for="titration-type">滴定類型：</label>
+                        <select id="titration-type">
+                            <option value="strong-strong">強酸 vs 強鹼 (HCl + NaOH)</option>
+                            <option value="weak-strong">弱酸 vs 強鹼 (CH₃COOH + NaOH)</option>
+                            <option value="strong-weak">強酸 vs 弱鹼 (HCl + NH₃)</option>
+                            <option value="strong-strong-alt">強鹼 vs 弱酸 (NaOH + CH₃COOH)</option>
+                            <option value="weak-weak">弱酸 vs 弱鹼 (CH₃COOH + NH₃)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 待測液濃度 -->
+                    <div class="form-group">
+                        <label>待測液濃度：<span id="analyte-conc-value">0.10</span> M</label>
+                        <div class="slider-container">
+                            <input type="range" id="analyte-conc" min="0.05" max="0.50" step="0.01" value="0.10">
+                            <div class="slider-value"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 滴定液濃度 -->
+                    <div class="form-group">
+                        <label>滴定液濃度：<span id="titrant-conc-value">0.10</span> M</label>
+                        <div class="slider-container">
+                            <input type="range" id="titrant-conc" min="0.05" max="0.50" step="0.01" value="0.10">
+                            <div class="slider-value"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 待測液體積 -->
+                    <div class="form-group">
+                        <label>待測液體積：<span id="analyte-vol-value">20</span> mL</label>
+                        <div class="slider-container">
+                            <input type="range" id="analyte-vol" min="10" max="50" step="1" value="20">
+                            <div class="slider-value"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 已加入滴定液體積 -->
+                    <div class="form-group">
+                        <label>已加入滴定液：<span id="titrant-vol-value">0.0</span> mL</label>
+                        <div class="slider-container">
+                            <input type="range" id="titrant-vol" min="0" max="80" step="0.1" value="0">
+                            <div class="slider-value"></div>
+                        </div>
+                        <div class="adjustment-buttons">
+                            <button onclick="adjustTitrantVolume(-0.5)">－ 0.5 mL</button>
+                            <button onclick="adjustTitrantVolume(0.5)">＋ 0.5 mL</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 狀態指示 -->
+                <div class="panel">
+                    <h2>當前狀態</h2>
+                    
+                    <div class="status-indicator">
+                        <div class="ph-circle" id="ph-circle">
+                            <div class="ph-value" id="ph-value">7.0</div>
+                            <div class="ph-label" id="ph-status">中性</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h3>pH 讀數</h3>
+                        <p id="ph-details">pH = 7.0</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h3>當量點資訊</h3>
+                        <p id="equivalence-details">等待輸入...</p>
+                    </div>
+                </div>
+                
+                <!-- 指示劑顏色 -->
+                <div class="panel">
+                    <h2>指示劑變色</h2>
+                    <div class="indicators">
+                        <div class="indicator">
+                            <div class="indicator-name">甲基橙</div>
+                            <div class="indicator-color" id="methyl-orange"></div>
+                            <div class="indicator-status" id="methyl-orange-status"></div>
+                        </div>
+                        <div class="indicator">
+                            <div class="indicator-name">石蕊</div>
+                            <div class="indicator-color" id="litmus"></div>
+                            <div class="indicator-status" id="litmus-status"></div>
+                        </div>
+                        <div class="indicator">
+                            <div class="indicator-name">酚酞</div>
+                            <div class="indicator-color" id="phenolphthalein"></div>
+                            <div class="indicator-status" id="phenolphthalein-status"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右欄：視覺化 -->
+            <div class="right-panel">
+                <!-- 燒杯視覺化 -->
+                <div class="beaker-container">
+                    <svg id="beaker" width="200" height="300" viewBox="0 0 200 300" style="max-width: 100%; height: auto;">
+                        <!-- 燒杯外框 -->
+                        <path d="M 40 60 L 50 280 Q 50 285 55 285 L 145 285 Q 150 285 150 280 L 160 60 Z" 
+                              fill="none" stroke="#333" stroke-width="2"/>
+                        <!-- 燒杯頸部 -->
+                        <rect x="70" y="30" width="60" height="35" fill="none" stroke="#333" stroke-width="2" rx="3"/>
+                        <!-- 液體 -->
+                        <path id="beaker-liquid" d="M 50 250 L 50 250 L 150 250 Q 150 255 145 255 L 55 255 Q 50 255 50 250 Z" 
+                              fill="#FF6B6B" opacity="0.7"/>
+                        <!-- 刻度線 -->
+                        <line x1="35" y1="100" x2="40" y2="100" stroke="#666" stroke-width="1"/>
+                        <line x1="35" y1="150" x2="40" y2="150" stroke="#666" stroke-width="1"/>
+                        <line x1="35" y1="200" x2="40" y2="200" stroke="#666" stroke-width="1"/>
+                        <line x1="35" y1="250" x2="40" y2="250" stroke="#666" stroke-width="1"/>
+                        <!-- 刻度標籤 -->
+                        <text x="15" y="105" font-size="10" text-anchor="end">20</text>
+                        <text x="15" y="155" font-size="10" text-anchor="end">30</text>
+                        <text x="15" y="205" font-size="10" text-anchor="end">40</text>
+                        <text x="15" y="255" font-size="10" text-anchor="end">50</text>
+                    </svg>
+                </div>
+                
+                <!-- 滴定曲線圖 -->
+                <div class="chart-container">
+                    <canvas id="titrationChart"></canvas>
+                </div>
+                
+                <!-- 說明信息 -->
+                <div class="equivalence-info" id="type-description">
+                    <h3>滴定類型說明</h3>
+                    <p id="description-text">請選擇一種滴定類型</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================
+        // 常數定義
+        // ========================
+        const Kw = 1e-14;
+        const Ka_acetic = 1.8e-5;
+        const Kb_ammonia = 1.8e-5;
+        const Ka_ammonium = Kw / Kb_ammonia;
+
+        // 指示劑變色範圍 (pH)
+        const indicators = {
+            'methyl-orange': { range: [3.1, 4.4], acidColor: '#FF6B6B', baseColor: '#FFD700' },
+            'litmus': { range: [4.5, 8.3], acidColor: '#FF6B6B', baseColor: '#4A90E2' },
+            'phenolphthalein': { range: [8.2, 10.0], acidColor: 'white', baseColor: '#FF1493' }
+        };
+
+        // 滴定類型描述
+        const typeDescriptions = {
+            'strong-strong': {
+                title: '強酸 vs 強鹼',
+                desc: '強酸（HCl）與強酸（NaOH）反應。當量點 pH = 7。滴定曲線的突躍最明顯，任何酸鹼指示劑都可使用。'
+            },
+            'weak-strong': {
+                title: '弱酸 vs 強鹼',
+                desc: '弱酸（CH₃COOH）與強鹼（NaOH）反應。當量點 pH > 7（鹼性）。需使用酚酞作指示劑。起始 pH 較高，形成當量點前的緩衝區。'
+            },
+            'strong-weak': {
+                title: '強酸 vs 弱鹼',
+                desc: '強酸（HCl）與弱鹼（NH₃）反應。當量點 pH < 7（酸性）。需使用甲基橙作指示劑。當量點前 pH 下降緩慢。'
+            },
+            'strong-strong-alt': {
+                title: '強鹼 vs 弱酸',
+                desc: '強鹼（NaOH）與弱酸（CH₃COOH）反應。待測液為強鹼，起始 pH 很高。需使用酚酞作指示劑。'
+            },
+            'weak-weak': {
+                title: '弱酸 vs 弱鹼',
+                desc: '弱酸（CH₃COOH）與弱鹼（NH₃）反應。當量點 pH ≈ 7，但 pH 突躍不明顯。此滴定難度最高，缺乏合適的指示劑。'
+            }
+        };
+
+        // ========================
+        // pH 計算函數
+        // ========================
+
+        // 強酸 vs 強鹼
+        function calculatePH_StrongStrong(analyteConc, titrantConc, analyteVol, titrantVol) {
+            const totalVol = analyteVol + titrantVol;
+            const moles_acid = analyteConc * analyteVol;
+            const moles_base = titrantConc * titrantVol;
+            const excess_moles = moles_acid - moles_base;
+
+            if (excess_moles > 1e-10) {
+                // 過量酸
+                const H_concentration = (excess_moles / totalVol) * 1000; // mol/L
+                return -Math.log10(H_concentration);
+            } else if (excess_moles < -1e-10) {
+                // 過量鹼
+                const OH_concentration = (Math.abs(excess_moles) / totalVol) * 1000;
+                return 14 + Math.log10(OH_concentration);
+            } else {
+                // 當量點
+                return 7;
+            }
+        }
+
+        // 弱酸 vs 強鹼
+        function calculatePH_WeakStrong(analyteConc, titrantConc, analyteVol, titrantVol) {
+            const totalVol = analyteVol + titrantVol;
+            const moles_acid = analyteConc * analyteVol;
+            const moles_base = titrantConc * titrantVol;
+            const moles_salt = Math.min(moles_acid, moles_base);
+            const excess_moles = moles_acid - moles_base;
+
+            if (excess_moles > 1e-10) {
+                // 過量弱酸，使用 Henderson-Hasselbalch
+                const salt_conc = (moles_salt / totalVol) * 1000;
+                const acid_conc = (excess_moles / totalVol) * 1000;
+                if (acid_conc < 1e-10) return -Math.log10(Math.sqrt(Ka_acetic * analyteConc));
+                const pH = -Math.log10(Ka_acetic) + Math.log10(salt_conc / acid_conc);
+                return pH;
+            } else if (excess_moles < -1e-10) {
+                // 過量強鹼
+                const OH_concentration = (Math.abs(excess_moles) / totalVol) * 1000;
+                return 14 + Math.log10(OH_concentration);
+            } else {
+                // 當量點，共軛鹼水解
+                const conjugate_conc = (moles_salt / totalVol) * 1000;
+                const Kb = Kw / Ka_acetic;
+                const OH_concentration = Math.sqrt(Kb * conjugate_conc);
+                return 14 + Math.log10(OH_concentration);
+            }
+        }
+
+        // 強酸 vs 弱鹼
+        function calculatePH_StrongWeak(analyteConc, titrantConc, analyteVol, titrantVol) {
+            const totalVol = analyteVol + titrantVol;
+            const moles_acid = analyteConc * analyteVol;
+            const moles_base = titrantConc * titrantVol;
+            const moles_salt = Math.min(moles_acid, moles_base);
+            const excess_moles = moles_acid - moles_base;
+
+            if (excess_moles > 1e-10) {
+                // 過量強酸
+                const H_concentration = (excess_moles / totalVol) * 1000;
+                return -Math.log10(H_concentration);
+            } else if (excess_moles < -1e-10) {
+                // 過量弱鹼，使用 Henderson-Hasselbalch
+                const salt_conc = (moles_salt / totalVol) * 1000;
+                const base_conc = (Math.abs(excess_moles) / totalVol) * 1000;
+                if (base_conc < 1e-10) return 14 + Math.log10(Math.sqrt(Kb_ammonia * analyteConc));
+                const pOH = -Math.log10(Kb_ammonia) + Math.log10(salt_conc / base_conc);
+                return 14 - pOH;
+            } else {
+                // 當量點，共軛酸（NH₄⁺）水解
+                const conjugate_conc = (moles_salt / totalVol) * 1000;
+                const H_concentration = Math.sqrt(Ka_ammonium * conjugate_conc);
+                return -Math.log10(H_concentration);
+            }
+        }
+
+        // 強鹼 vs 弱酸（待測液為強鹼）
+        function calculatePH_StrongBase_WeakAcid(analyteConc, titrantConc, analyteVol, titrantVol) {
+            const totalVol = analyteVol + titrantVol;
+            const moles_base = analyteConc * analyteVol;
+            const moles_acid = titrantConc * titrantVol;
+            const excess_moles = moles_base - moles_acid;
+
+            if (excess_moles > 1e-10) {
+                // 過量強鹼
+                const OH_concentration = (excess_moles / totalVol) * 1000;
+                return 14 + Math.log10(OH_concentration);
+            } else if (excess_moles < -1e-10) {
+                // 過量弱酸，使用 Henderson-Hasselbalch
+                const salt_moles = Math.min(moles_base, moles_acid);
+                const salt_conc = (salt_moles / totalVol) * 1000;
+                const acid_conc = (Math.abs(excess_moles) / totalVol) * 1000;
+                if (acid_conc < 1e-10) return -Math.log10(Math.sqrt(Ka_acetic * titrantConc));
+                const pH = -Math.log10(Ka_acetic) + Math.log10(salt_conc / acid_conc);
+                return pH;
+            } else {
+                // 當量點，共軛鹼水解
+                const salt_moles = Math.min(moles_base, moles_acid);
+                const conjugate_conc = (salt_moles / totalVol) * 1000;
+                const Kb = Kw / Ka_acetic;
+                const OH_concentration = Math.sqrt(Kb * conjugate_conc);
+                return 14 + Math.log10(OH_concentration);
+            }
+        }
+
+        // 弱酸 vs 弱鹼
+        function calculatePH_WeakWeak(analyteConc, titrantConc, analyteVol, titrantVol) {
+            const totalVol = analyteVol + titrantVol;
+            const moles_acid = analyteConc * analyteVol;
+            const moles_base = titrantConc * titrantVol;
+            const moles_salt = Math.min(moles_acid, moles_base);
+            const excess_moles = moles_acid - moles_base;
+
+            if (excess_moles > 1e-10) {
+                // 過量弱酸
+                const salt_conc = (moles_salt / totalVol) * 1000;
+                const acid_conc = (excess_moles / totalVol) * 1000;
+                if (acid_conc < 1e-10) return -Math.log10(Math.sqrt(Ka_acetic * analyteConc));
+                const pH = -Math.log10(Ka_acetic) + Math.log10(salt_conc / acid_conc);
+                return pH;
+            } else if (excess_moles < -1e-10) {
+                // 過量弱鹼
+                const salt_conc = (moles_salt / totalVol) * 1000;
+                const base_conc = (Math.abs(excess_moles) / totalVol) * 1000;
+                if (base_conc < 1e-10) return 14 + Math.log10(Math.sqrt(Kb_ammonia * titrantConc));
+                const pOH = -Math.log10(Kb_ammonia) + Math.log10(salt_conc / base_conc);
+                return 14 - pOH;
+            } else {
+                // 當量點，pH ≈ 7 + (pKa - pKb)/2
+                const pKa = -Math.log10(Ka_acetic);
+                const pKb = -Math.log10(Kb_ammonia);
+                return 7 + (pKa - pKb) / 2;
+            }
+        }
+
+        // ========================
+        // 主計算函數
+        // ========================
+        function calculatePH(titationType, analyteConc, titrantConc, analyteVol, titrantVol) {
+            switch (titationType) {
+                case 'strong-strong':
+                    return calculatePH_StrongStrong(analyteConc, titrantConc, analyteVol, titrantVol);
+                case 'weak-strong':
+                    return calculatePH_WeakStrong(analyteConc, titrantConc, analyteVol, titrantVol);
+                case 'strong-weak':
+                    return calculatePH_StrongWeak(analyteConc, titrantConc, analyteVol, titrantVol);
+                case 'strong-strong-alt':
+                    return calculatePH_StrongBase_WeakAcid(analyteConc, titrantConc, analyteVol, titrantVol);
+                case 'weak-weak':
+                    return calculatePH_WeakWeak(analyteConc, titrantConc, analyteVol, titrantVol);
+                default:
+                    return 7;
+            }
+        }
+
+        // 計算當量點
+        function calculateEquivalencePoint(analyteConc, titrantConc, analyteVol) {
+            const moles = analyteConc * analyteVol;
+            return moles / titrantConc;
+        }
+
+        // ========================
+        // 顏色計算函數
+        // ========================
+        function getColorFromPH(pH) {
+            // 紅(酸) -> 橙 -> 綠(中) -> 藍 -> 紫(鹼)
+            if (pH < 3) return '#FF0000';      // 紅
+            if (pH < 5) return '#FF6B00';      // 橙
+            if (pH < 7) return '#FFD700';      // 黃
+            if (pH < 9) return '#00CC44';      // 綠
+            if (pH < 11) return '#0099FF';     // 藍
+            return '#9933FF';                   // 紫
+        }
+
+        function getIndicatorColor(indicatorKey, pH) {
+            const indicator = indicators[indicatorKey];
+            const [minPH, maxPH] = indicator.range;
+            const ratio = (pH - minPH) / (maxPH - minPH);
+            const clampedRatio = Math.max(0, Math.min(1, ratio));
+
+            if (clampedRatio < 0.5) {
+                // 從酸色到中間色
+                const factor = clampedRatio * 2;
+                return interpolateColor(indicator.acidColor, '#FFFF99', factor);
+            } else {
+                // 從中間色到鹼色
+                const factor = (clampedRatio - 0.5) * 2;
+                return interpolateColor('#FFFF99', indicator.baseColor, factor);
+            }
+        }
+
+        function interpolateColor(color1, color2, factor) {
+            const hex = (c) => {
+                const hex = c.substring(1);
+                return [parseInt(hex.substr(0, 2), 16), parseInt(hex.substr(2, 2), 16), parseInt(hex.substr(4, 2), 16)];
+            };
+            const [r1, g1, b1] = hex(color1);
+            const [r2, g2, b2] = hex(color2);
+            const r = Math.round(r1 + (r2 - r1) * factor);
+            const g = Math.round(g1 + (g2 - g1) * factor);
+            const b = Math.round(b1 + (b2 - b1) * factor);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function getIndicatorStatus(indicatorKey, pH) {
+            const indicator = indicators[indicatorKey];
+            const [minPH, maxPH] = indicator.range;
+            if (pH < minPH) return '酸色';
+            if (pH > maxPH) return '鹼色';
+            return '變色中';
+        }
+
+        // ========================
+        // 圖表管理
+        // ========================
+        let chart = null;
+
+        function generateTitrationCurve(titationType, analyteConc, titrantConc, analyteVol) {
+            const equivalenceVol = calculateEquivalencePoint(analyteConc, titrantConc, analyteVol);
+            const points = [];
+            const maxVol = Math.min(80, equivalenceVol * 1.5 + 10);
+            const step = maxVol / 100;
+
+            for (let vol = 0; vol <= maxVol; vol += step) {
+                const pH = calculatePH(titationType, analyteConc, titrantConc, analyteVol, vol);
+                points.push({ x: vol.toFixed(2), y: pH.toFixed(2) });
+            }
+
+            return { points, equivalenceVol };
+        }
+
+        function updateChart(titationType, analyteConc, titrantConc, analyteVol, currentVol) {
+            const { points, equivalenceVol } = generateTitrationCurve(titationType, analyteConc, titrantConc, analyteVol);
+
+            if (!chart) {
+                const ctx = document.getElementById('titrationChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'pH 曲線',
+                                data: points,
+                                borderColor: '#4A90E2',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.4,
+                                showLine: true,
+                                pointRadius: 0
+                            },
+                            {
+                                label: '當量點',
+                                data: [{ x: equivalenceVol.toFixed(2), y: calculatePH(titationType, analyteConc, titrantConc, analyteVol, equivalenceVol).toFixed(2) }],
+                                pointBackgroundColor: '#FF6B6B',
+                                pointRadius: 8,
+                                pointBorderWidth: 0,
+                                showLine: false
+                            },
+                            {
+                                label: '當前位置',
+                                data: [{ x: currentVol.toFixed(2), y: calculatePH(titationType, analyteConc, titrantConc, analyteVol, currentVol).toFixed(2) }],
+                                pointBackgroundColor: '#00CC44',
+                                pointRadius: 8,
+                                pointBorderWidth: 0,
+                                showLine: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { enabled: true }
+                        },
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                position: 'bottom',
+                                title: { display: true, text: '加入滴定液體積 (mL)' }
+                            },
+                            y: {
+                                title: { display: true, text: 'pH' },
+                                min: 0,
+                                max: 14
+                            }
+                        }
+                    }
+                });
+            } else {
+                chart.data.datasets[0].data = points;
+                chart.data.datasets[1].data = [{ x: equivalenceVol.toFixed(2), y: calculatePH(titationType, analyteConc, titrantConc, analyteVol, equivalenceVol).toFixed(2) }];
+                chart.data.datasets[2].data = [{ x: currentVol.toFixed(2), y: calculatePH(titationType, analyteConc, titrantConc, analyteVol, currentVol).toFixed(2) }];
+                chart.update();
+            }
+        }
+
+        // ========================
+        // UI 更新函數
+        // ========================
+        function updateBeaker(pH, totalVolume) {
+            const maxVolume = 50;
+            const fillRatio = Math.min(totalVolume / maxVolume, 1);
+            const color = getColorFromPH(pH);
+
+            const beakerLiquid = document.getElementById('beaker-liquid');
+            const startY = 250;
+            const endY = 80;
+            const liquidY = startY - (fillRatio * (startY - endY));
+
+            beakerLiquid.setAttribute('d', `M 50 ${liquidY} L 50 ${startY} L 150 ${startY} Q 150 ${startY + 5} 145 ${startY + 5} L 55 ${startY + 5} Q 50 ${startY + 5} 50 ${startY} Z`);
+            beakerLiquid.setAttribute('fill', color);
+        }
+
+        function updateAllDisplay() {
+            const titationType = document.getElementById('titration-type').value;
+            const analyteConc = parseFloat(document.getElementById('analyte-conc').value);
+            const titrantConc = parseFloat(document.getElementById('titrant-conc').value);
+            const analyteVol = parseFloat(document.getElementById('analyte-vol').value);
+            const titrantVol = parseFloat(document.getElementById('titrant-vol').value);
+
+            const pH = calculatePH(titationType, analyteConc, titrantConc, analyteVol, titrantVol);
+            const totalVolume = analyteVol + titrantVol;
+            const equivalenceVol = calculateEquivalencePoint(analyteConc, titrantConc, analyteVol);
+            const equivalencePH = calculatePH(titationType, analyteConc, titrantConc, analyteVol, equivalenceVol);
+
+            // 更新 pH 顯示
+            document.getElementById('ph-value').textContent = pH.toFixed(1);
+            const status = pH < 6.5 ? '酸性' : (pH > 7.5 ? '鹼性' : '中性');
+            document.getElementById('ph-status').textContent = status;
+            document.getElementById('ph-details').textContent = `pH = ${pH.toFixed(2)} (${status})`;
+
+            // 更新當量點信息
+            const typeDesc = typeDescriptions[titationType];
+            const progressText = titrantVol < equivalenceVol * 0.95 ? '滴定進行中' : (titrantVol > equivalenceVol * 1.05 ? '已超過當量點' : '接近當量點');
+            document.getElementById('equivalence-details').innerHTML = `
+                <strong>當量點體積：</strong> ${equivalenceVol.toFixed(2)} mL<br>
+                <strong>當量點 pH：</strong> ${equivalencePH.toFixed(2)}<br>
+                <strong>進度：</strong> ${progressText}
+            `;
+
+            // 更新指示劑
+            ['methyl-orange', 'litmus', 'phenolphthalein'].forEach(indicator => {
+                const color = getIndicatorColor(indicator, pH);
+                const status = getIndicatorStatus(indicator, pH);
+                document.getElementById(indicator).style.backgroundColor = color;
+                document.getElementById(indicator + '-status').textContent = status;
+            });
+
+            // 更新燒杯
+            updateBeaker(pH, totalVolume);
+
+            // 更新圖表
+            updateChart(titationType, analyteConc, titrantConc, analyteVol, titrantVol);
+
+            // 更新型別描述
+            document.getElementById('description-text').innerHTML = `<strong>${typeDesc.title}：</strong><br>${typeDesc.desc}`;
+
+            // 弱酸弱鹼警告
+            if (titationType === 'weak-weak') {
+                const warning = document.querySelector('.equivalence-info');
+                if (!warning.querySelector('.warning')) {
+                    const warningDiv = document.createElement('div');
+                    warningDiv.className = 'info-box warning';
+                    warningDiv.innerHTML = '<strong>⚠️ 提示：</strong>此類滴定的 pH 突躍不明顯，缺乏合適的指示劑！';
+                    warning.appendChild(warningDiv);
+                }
+            }
+        }
+
+        function adjustTitrantVolume(delta) {
+            const slider = document.getElementById('titrant-vol');
+            let value = parseFloat(slider.value) + delta;
+            value = Math.max(0, Math.min(80, value));
+            slider.value = value;
+            updateAllDisplay();
+        }
+
+        // ========================
+        // 事件監聽
+        // ========================
+        document.getElementById('titration-type').addEventListener('change', updateAllDisplay);
+        document.getElementById('analyte-conc').addEventListener('input', updateAllDisplay);
+        document.getElementById('titrant-conc').addEventListener('input', updateAllDisplay);
+        document.getElementById('analyte-vol').addEventListener('input', updateAllDisplay);
+        document.getElementById('titrant-vol').addEventListener('input', updateAllDisplay);
+
+        // 更新顯示數值
+        document.getElementById('analyte-conc').addEventListener('input', (e) => {
+            document.getElementById('analyte-conc-value').textContent = parseFloat(e.target.value).toFixed(2);
+        });
+        document.getElementById('titrant-conc').addEventListener('input', (e) => {
+            document.getElementById('titrant-conc-value').textContent = parseFloat(e.target.value).toFixed(2);
+        });
+        document.getElementById('analyte-vol').addEventListener('input', (e) => {
+            document.getElementById('analyte-vol-value').textContent = e.target.value;
+        });
+        document.getElementById('titrant-vol').addEventListener('input', (e) => {
+            document.getElementById('titrant-vol-value').textContent = parseFloat(e.target.value).toFixed(1);
+        });
+
+        // 初始化
+        updateAllDisplay();
+    </script>
+</body>
+</html>
